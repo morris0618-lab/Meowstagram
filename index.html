@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="喵stagram"/>
+<meta name="theme-color" content="#1a1a2e"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<title>喵stagram</title>
+<style>
+:root {
+  --p:#7B6FE8; --pl:#EEEDFE; --pd:#3C3489;
+  --tx:#1a1a1a; --mu:#888; --bd:rgba(0,0,0,0.08);
+  --bg:#f9f9fb; --cd:#fff; --sep:rgba(0,0,0,0.06);
+  --st:env(safe-area-inset-top); --sb:env(safe-area-inset-bottom);
+  --rr:14px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --tx:#f2f2f2;--mu:#777;--bd:rgba(255,255,255,0.08);
+  --bg:#0e0e14;--cd:#18181f;--sep:rgba(255,255,255,0.07);
+  --pl:#1e1c3a;--pd:#b8b0ff;
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--tx);min-height:100dvh;padding-bottom:calc(62px + var(--sb))}
+
+/* NAV */
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--cd);border-top:1px solid var(--sep);display:flex;padding-bottom:var(--sb);z-index:50}
+.nb{flex:1;padding:9px 0 7px;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mu);font-size:10px;transition:color .15s}
+.nb.on{color:var(--p)}
+.ni{font-size:20px;line-height:1}
+
+/* PAGES */
+.page{display:none}
+.page.on{display:block}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:40;background:var(--cd);border-bottom:1px solid var(--sep);padding:calc(10px + var(--st)) 16px 10px;display:flex;align-items:center;justify-content:space-between}
+.topbar-title{font-size:18px;font-weight:800;letter-spacing:-.3px;color:var(--tx)}
+.topbar-title span{color:var(--p)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--sep);border-radius:20px;padding:6px 12px;font-size:14px;color:var(--mu);cursor:pointer;transition:all .2s}
+.search-bar input{border:none;background:transparent;color:var(--tx);font-size:14px;outline:none;width:140px}
+.search-bar input::placeholder{color:var(--mu)}
+
+/* FEED */
+.feed{padding:0}
+.post{border-bottom:1px solid var(--sep);padding:14px 16px}
+.post-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.post-avatar{width:38px;height:38px;border-radius:50%;overflow:hidden;flex-shrink:0;cursor:pointer;background:var(--pl);display:flex;align-items:center;justify-content:center;font-size:20px;border:2px solid var(--sep)}
+.post-avatar img{width:100%;height:100%;object-fit:cover}
+.post-meta{flex:1;min-width:0}
+.post-name{font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post-name:hover{color:var(--p)}
+.post-time{font-size:12px;color:var(--mu);margin-top:1px}
+.post-stage{font-size:10px;padding:1px 7px;border-radius:10px;font-weight:500;margin-left:6px;vertical-align:middle}
+.post-body{font-size:15px;line-height:1.75;color:var(--tx);padding-left:48px}
+.post-img{margin-top:10px;margin-left:48px;border-radius:12px;width:calc(100% - 48px);max-height:300px;object-fit:cover;display:block}
+.post-type-badge{display:inline-block;font-size:11px;color:var(--mu);margin-bottom:4px}
+
+/* thread line */
+.post-thread{display:flex;gap:10px}
+.post-thread-left{display:flex;flex-direction:column;align-items:center;width:38px;flex-shrink:0}
+.post-thread-line{flex:1;width:2px;background:var(--sep);margin-top:4px;border-radius:1px;min-height:20px}
+
+/* PROFILE PAGE */
+.profile-header{padding:20px 16px 0}
+.profile-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.profile-avatar{width:70px;height:70px;border-radius:50%;overflow:hidden;background:var(--pl);display:flex;align-items:center;justify-content:center;font-size:38px;border:3px solid var(--sep);flex-shrink:0}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-name{font-size:22px;font-weight:800}
+.profile-breed{font-size:14px;color:var(--mu);margin-top:2px}
+.profile-stats{display:flex;gap:20px;margin-bottom:14px}
+.pstat{text-align:center}
+.pstat-num{font-size:18px;font-weight:700}
+.pstat-label{font-size:11px;color:var(--mu)}
+.profile-bio{font-size:14px;line-height:1.65;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--sep)}
+.profile-stage-card{display:flex;align-items:center;gap:10px;background:var(--pl);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.psc-icon{font-size:24px}
+.psc-text{flex:1}
+.psc-title{font-size:13px;font-weight:600;color:var(--pd)}
+.psc-sub{font-size:12px;color:var(--p);margin-top:2px}
+.back-btn{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--p);cursor:pointer;padding:10px 16px 0;font-weight:500}
+
+/* CATS LIST */
+.cats-page{padding:14px}
+.cat-row{display:flex;align-items:center;gap:12px;background:var(--cd);border-radius:var(--rr);padding:12px 14px;margin-bottom:10px;border:1px solid var(--sep);cursor:pointer;position:relative}
+.cat-row-avatar{width:50px;height:50px;border-radius:50%;overflow:hidden;background:var(--pl);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.cat-row-avatar img{width:100%;height:100%;object-fit:cover}
+.cat-row-info{flex:1}
+.cat-row-name{font-size:15px;font-weight:600}
+.cat-row-sub{font-size:12px;color:var(--mu);margin-top:2px}
+.cat-row-stage{font-size:11px;padding:2px 9px;border-radius:20px;font-weight:500}
+.cat-edit-btn{font-size:12px;color:var(--mu);border:1px solid var(--sep);border-radius:8px;padding:4px 10px;background:transparent;cursor:pointer}
+.bday-badge{background:var(--pl);color:var(--pd);font-size:11px;padding:2px 8px;border-radius:10px;font-weight:500}
+
+/* SETTINGS */
+.spage{padding:14px}
+.scard{background:var(--cd);border-radius:var(--rr);padding:16px;margin-bottom:12px;border:1px solid var(--sep)}
+.stitle{font-size:14px;font-weight:700;margin-bottom:4px}
+.sdesc{font-size:12px;color:var(--mu);margin-bottom:12px;line-height:1.65}
+.sinput{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--sep);background:var(--bg);color:var(--tx);font-size:14px;margin-bottom:8px}
+.srow{display:flex;align-items:center;gap:10px}
+.srow select{flex:1;padding:9px 10px;border-radius:10px;border:1px solid var(--sep);background:var(--bg);color:var(--tx);font-size:14px}
+.sstatus{font-size:12px;color:var(--mu);margin-top:8px}
+.sstatus.ok{color:#1D9E75}
+.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.photo-slot{border-radius:12px;overflow:hidden;border:1.5px dashed var(--sep);aspect-ratio:1;position:relative;cursor:pointer;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.photo-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-slot-emoji{font-size:26px;z-index:1}
+.photo-slot-label{font-size:11px;color:var(--mu);z-index:1;text-align:center;padding:0 6px}
+.photo-slot-overlay{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;z-index:2}
+.photo-slot:active .photo-slot-overlay{opacity:1}
+.photo-slot-overlay span{color:#fff;font-size:12px;font-weight:600}
+
+/* LOADING / EMPTY */
+.loading{text-align:center;padding:40px 20px;color:var(--mu);font-size:14px}
+.spinner{width:24px;height:24px;border:2px solid var(--sep);border-top-color:var(--p);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-feed{text-align:center;padding:50px 20px;color:var(--mu);font-size:14px;line-height:1.8}
+
+/* MODAL */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;align-items:flex-end}
+.ov.open{display:flex}
+.sheet{background:var(--cd);border-radius:22px 22px 0 0;padding:18px 18px calc(20px + var(--sb));width:100%;max-height:92dvh;overflow-y:auto}
+.handle{width:34px;height:4px;background:var(--sep);border-radius:2px;margin:0 auto 16px}
+.sheet h2{font-size:17px;font-weight:700;margin-bottom:14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--mu);margin-bottom:4px;font-weight:500}
+.field input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--sep);background:var(--bg);color:var(--tx);font-size:16px}
+.epick{display:flex;flex-wrap:wrap;gap:7px}
+.ep{width:40px;height:40px;border:1.5px solid var(--sep);border-radius:9px;background:var(--bg);font-size:21px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ep.on{border-color:var(--p);background:var(--pl)}
+.mbtns{display:flex;gap:8px;margin-top:14px}
+.mbtns .btn{flex:1}
+.btn{padding:10px 18px;border-radius:11px;font-size:14px;font-weight:600;cursor:pointer;border:none}
+.btnp{background:var(--p);color:#fff}
+.btns{padding:7px 14px;font-size:13px;border-radius:9px}
+.btng{background:transparent;border:1px solid var(--sep)!important;color:var(--tx)}
+.btnd{background:#FCEBEB;color:#A32D2D}
+
+/* install */
+.install-box{background:var(--pl);border-radius:12px;padding:14px;margin:10px 14px;display:none}
+.install-box.show{display:block}
+</style>
+</head>
+<body>
+
+<!-- FEED PAGE -->
+<div class="page on" id="page-feed">
+  <div class="topbar">
+    <div class="topbar-title"><span>喵</span>stagram</div>
+    <div class="search-bar">
+      <span style="font-size:14px;color:var(--mu)">🔍</span>
+      <input type="text" id="search-input" placeholder="搜尋貓咪或關鍵字" oninput="filterFeed()" />
+    </div>
+  </div>
+  <div class="install-box" id="install-box">
+    <div style="font-size:13px;font-weight:600;color:var(--pd);margin-bottom:5px">📲 加到主畫面</div>
+    <div style="font-size:12px;color:var(--p);line-height:1.8">Safari 下方 <b>分享 ⬆️</b> → <b>加入主畫面</b></div>
+  </div>
+  <div id="feed-container"><div class="loading"><div class="spinner"></div>載入中...</div></div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div class="page" id="page-profile">
+  <div class="topbar">
+    <div class="back-btn" onclick="goBack()" style="padding:0">
+      <span style="font-size:18px">←</span> <span>返回</span>
+    </div>
+    <div></div>
+  </div>
+  <div id="profile-content"></div>
+</div>
+
+<!-- CATS PAGE -->
+<div class="page" id="page-cats">
+  <div class="topbar">
+    <div class="topbar-title">我的貓咪</div>
+    <button class="btn btnp btns" onclick="openAdd()">＋ 新增</button>
+  </div>
+  <div class="cats-page" id="cats-list"></div>
+</div>
+
+<!-- SETTINGS PAGE -->
+<div class="page" id="page-settings">
+  <div class="topbar"><div class="topbar-title">設定</div></div>
+  <div class="spage">
+    <div class="scard">
+      <div class="stitle">🐾 貓咪照片</div>
+      <div class="sdesc">上傳每隻貓的照片，AI 寫文章時會看著照片，posts 也會配圖顯示。</div>
+      <div class="photo-grid" id="photo-grid"></div>
+    </div>
+    <div class="scard">
+      <div class="stitle">☁️ Supabase 雲端同步</div>
+      <div class="sdesc">讓你跟老婆看到同一份 feed。請照安裝說明書建立 Supabase 專案，把 URL 和 Key 貼到下方。</div>
+      <input class="sinput" type="text" id="supa-url" placeholder="https://xxxx.supabase.co"/>
+      <input class="sinput" type="password" id="supa-key" placeholder="anon public key"/>
+      <button class="btn btnp btns" onclick="saveSupabase()">儲存</button>
+      <div class="sstatus" id="supa-status"></div>
+    </div>
+    <div class="scard">
+      <div class="stitle">🤖 AI 金鑰</div>
+      <div class="sdesc">Posts 由 Claude AI 撰寫。到 <a href="https://console.anthropic.com" style="color:var(--p)">console.anthropic.com</a> 申請，每天約 0.5–1 元台幣。</div>
+      <input class="sinput" type="password" id="api-key-input" placeholder="sk-ant-..."/>
+      <button class="btn btnp btns" onclick="saveApiKey()">儲存金鑰</button>
+      <div class="sstatus" id="api-status"></div>
+    </div>
+    <div class="scard">
+      <div class="stitle">🔔 每日早安通知</div>
+      <div class="sdesc">通知推送的同時，AI 在背景生成今天所有 posts，打開就有內容。</div>
+      <div class="srow">
+        <select id="notif-time"><option value="7">早上 7:00</option><option value="8" selected>早上 8:00</option><option value="9">早上 9:00</option><option value="10">早上 10:00</option></select>
+        <button class="btn btnp btns" onclick="enableNotif()">開啟通知</button>
+      </div>
+      <div class="sstatus" id="notif-status"></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nb on" id="nav-feed" onclick="goPage('feed')"><div class="ni">🏠</div><span>首頁</span></button>
+  <button class="nb" id="nav-cats" onclick="goPage('cats')"><div class="ni">🐾</div><span>貓咪</span></button>
+  <button class="nb" id="nav-settings" onclick="goPage('settings')"><div class="ni">⚙️</div><span>設定</span></button>
+</nav>
+
+<!-- MODAL -->
+<div class="ov" id="modal" onclick="closeModal(event)">
+  <div class="sheet">
+    <div class="handle"></div>
+    <h2 id="modal-title">新增貓咪</h2>
+    <div class="field"><label>名字</label><input type="text" id="inp-name" placeholder="貓咪叫什麼名字？"/></div>
+    <div class="field"><label>生日</label><input type="date" id="inp-bday"/></div>
+    <div class="field"><label>品種（選填）</label><input type="text" id="inp-breed" placeholder="橘貓、三花..."/></div>
+    <div class="field"><label>選個表情</label><div class="epick" id="epick"></div></div>
+    <div class="mbtns">
+      <button class="btn btnp" onclick="saveModal()">儲存</button>
+      <button class="btn btng" onclick="closeModal()">取消</button>
+    </div>
+    <div class="mbtns" id="del-row" style="display:none;margin-top:0">
+      <button class="btn btnd" onclick="deleteCat()">刪除這隻貓咪</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="photo-input" accept="image/*" style="display:none" onchange="handlePhoto(event)"/>
+
+<script>
+// ── CONSTANTS ──
+const EMOJIS=['🐱','🐈','🐈‍⬛','😺','😸','😻','🦁','🐯','🐾','🌸'];
+const STAGES=[
+  {max:1,  s:'嬰兒期',  sc:'#E1F5EE',st:'#085041',icon:'🍼',title:'剛出生的小廢物',  desc:'每天任務：喝奶、睡覺。'},
+  {max:3,  s:'幼兒期',  sc:'#EEEDFE',st:'#3C3489',icon:'🧸',title:'學走路中',        desc:'家具是最好的遊樂場。'},
+  {max:6,  s:'小學生',  sc:'#FAEEDA',st:'#633806',icon:'🎒',title:'小學入學',        desc:'研究哪個床位最曬太陽。'},
+  {max:12, s:'國中生',  sc:'#FAECE7',st:'#712B13',icon:'😤',title:'青春期來了',      desc:'開始叛逆，拒絕被摸。'},
+  {max:15, s:'高中生',  sc:'#FCEBEB',st:'#791F1F',icon:'📚',title:'考大學壓力爆表',  desc:'睡眠延長至18小時。'},
+  {max:18, s:'大學新鮮人',sc:'#E6F1FB',st:'#0C447C',icon:'🎓',title:'大一新生',      desc:'要鮪魚不要雞肉。'},
+  {max:22, s:'大學生',  sc:'#E6F1FB',st:'#0C447C',icon:'🍺',title:'大學混日子',      desc:'GPA低但撒嬌技能滿點。'},
+  {max:25, s:'社會新鮮人',sc:'#EAF3DE',st:'#27500A',icon:'💼',title:'找工作中',      desc:'履歷技能：精通睡眠。'},
+  {max:30, s:'打拚期',  sc:'#EAF3DE',st:'#27500A',icon:'🏃',title:'努力工作',        desc:'KPI：讓主人內疚補充飼料。'},
+  {max:35, s:'而立之年',sc:'#FBEAF0',st:'#72243E',icon:'💍',title:'三十而立',        desc:'還在冷戰那次洗澡事件。'},
+  {max:40, s:'中年危機',sc:'#FAEEDA',st:'#633806',icon:'🪞',title:'中年危機',        desc:'從跳上冰箱改成用看的。'},
+  {max:50, s:'知天命',  sc:'#F1EFE8',st:'#444441',icon:'🧘',title:'五十知天命',      desc:'玩具要來追我。'},
+  {max:60, s:'退休長者',sc:'#D3D1C7',st:'#2C2C2A',icon:'🛋️',title:'光榮退休',        desc:'全職曬太陽。'},
+  {max:999,s:'傳說人瑞',sc:'#534AB7',st:'#EEEDFE',icon:'👑',title:'傳說等級',        desc:'凝視牠眼睛可解開宇宙奧秘。'},
+];
+const POST_TYPES=['daily','mood','observation','bday_hint'];
+
+function getStage(h){return STAGES.find(s=>h<=s.max)||STAGES[STAGES.length-1];}
+function pad(n){return String(n).padStart(2,'0');}
+function todayKey(){const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;}
+function timeAgo(iso){
+  const d=new Date(iso),now=new Date();
+  const diff=Math.floor((now-d)/1000);
+  if(diff<60)return '剛剛';
+  if(diff<3600)return `${Math.floor(diff/60)} 分鐘前`;
+  if(diff<86400)return `${Math.floor(diff/3600)} 小時前`;
+  const days=Math.floor(diff/86400);
+  return days===1?'昨天':`${days} 天前`;
+}
+
+const NOW=new Date();NOW.setHours(0,0,0,0);
+function calcAge(bday){
+  if(!bday)return null;
+  const b=new Date(bday);b.setHours(0,0,0,0);
+  let yr=NOW.getFullYear()-b.getFullYear(),mo=NOW.getMonth()-b.getMonth(),dy=NOW.getDate()-b.getDate();
+  if(dy<0){mo--;dy+=new Date(NOW.getFullYear(),NOW.getMonth(),0).getDate();}
+  if(mo<0){yr--;mo+=12;}
+  return{years:yr,months:mo,days:dy};
+}
+function toHuman(a){
+  if(!a)return null;
+  const x=a.years+a.months/12+a.days/365;
+  if(x<=0)return 0;
+  if(x<=1)return Math.round(x*15*10)/10;
+  if(x<=2)return Math.round((15+(x-1)*9)*10)/10;
+  return Math.round((24+(x-2)*4)*10)/10;
+}
+function ageStr(a){
+  if(!a)return '尚未設定';
+  if(a.years===0&&a.months===0)return `${a.days} 天`;
+  if(a.years===0)return `${a.months} 個月 ${a.days} 天`;
+  return `${a.years} 歲 ${a.months} 個月`;
+}
+function nextBday(bday){
+  if(!bday)return null;
+  const b=new Date(bday);
+  let n=new Date(NOW.getFullYear(),b.getMonth(),b.getDate());n.setHours(0,0,0,0);
+  if(n<NOW)n.setFullYear(NOW.getFullYear()+1);
+  return{date:n,days:Math.round((n-NOW)/864e5)};
+}
+
+// ── LOCAL STORAGE ──
+function loadCats(){return JSON.parse(localStorage.getItem('cats')||'[]');}
+function saveCats(c){localStorage.setItem('cats',JSON.stringify(c));}
+function getApiKey(){return localStorage.getItem('api-key')||'';}
+function getPhoto(id){return localStorage.getItem(`photo_${id}`)||'';}
+function setPhoto(id,url){try{localStorage.setItem(`photo_${id}`,url);}catch(e){alert('照片太大，請選較小的圖片。');}}
+function getSupabase(){return{url:localStorage.getItem('supa-url')||'',key:localStorage.getItem('supa-key')||''};}
+
+let cats=loadCats();
+if(!cats.length){
+  cats=[
+    {id:1,name:'貓咪1',bday:'',breed:'',emoji:'🐱'},
+    {id:2,name:'貓咪2',bday:'',breed:'',emoji:'🐈'},
+    {id:3,name:'貓咪3',bday:'',breed:'',emoji:'🐈‍⬛'},
+    {id:4,name:'貓咪4',bday:'',breed:'',emoji:'😺'},
+  ];
+  saveCats(cats);
+}
+
+// restore inputs
+const sk=getApiKey();if(sk)document.getElementById('api-key-input').value=sk;
+const sb=getSupabase();
+if(sb.url)document.getElementById('supa-url').value=sb.url;
+if(sb.key)document.getElementById('supa-key').value=sb.key;
+const sh=localStorage.getItem('notif-hour');
+if(sh){document.getElementById('notif-time').value=sh;if(Notification.permission==='granted'){document.getElementById('notif-status').className='sstatus ok';document.getElementById('notif-status').textContent=`✅ 通知已開啟，每天 ${sh}:00 推送。`;}}
+
+// ── SUPABASE ──
+async function supaFetch(path,method='GET',body=null){
+  const{url,key}=getSupabase();
+  if(!url||!key)return null;
+  const opts={method,headers:{'Content-Type':'application/json','apikey':key,'Authorization':'Bearer '+key,'Prefer':'return=representation'}};
+  if(body)opts.body=JSON.stringify(body);
+  try{
+    const r=await fetch(url+'/rest/v1'+path,opts);
+    if(!r.ok){const t=await r.text();console.error('Supabase error',t);return null;}
+    const text=await r.text();
+    return text?JSON.parse(text):[];
+  }catch(e){console.error(e);return null;}
+}
+
+async function loadPosts(catId=null){
+  let path='/posts?order=created_at.desc&limit=100';
+  if(catId)path+=`&cat_id=eq.${catId}`;
+  const rows=await supaFetch(path);
+  return rows||[];
+}
+
+async function savePost(post){
+  return await supaFetch('/posts','POST',post);
+}
+
+async function todayPostsExist(){
+  const today=todayKey();
+  const rows=await supaFetch(`/posts?created_at=gte.${today}T00:00:00&select=id&limit=1`);
+  return rows&&rows.length>0;
+}
+
+// ── AI GENERATION ──
+async function generatePosts(){
+  const apiKey=getApiKey();
+  if(!apiKey){console.log('No API key');return false;}
+  const withBday=cats.filter(c=>c.bday);
+  if(!withBday.length){console.log('No cats with bday');return false;}
+
+  const allGenerated=[];
+  for(const cat of withBday){
+    const age=calcAge(cat.bday);
+    const h=toHuman(age);
+    const stage=getStage(h||0);
+    const photo=getPhoto(cat.id);
+    const nb=nextBday(cat.bday);
+    const bdayDays=nb?nb.days:999;
+
+    // decide how many posts: 1-3
+    const count=Math.floor(Math.random()*3)+1;
+
+    // decide post types
+    const types=[];
+    if(bdayDays<=7&&bdayDays>0) types.push('bday_hint');
+    if(bdayDays===0) types.push('bday_today');
+    for(let i=types.length;i<count;i++){
+      const opts=['daily','mood','observation'];
+      types.push(opts[Math.floor(Math.random()*opts.length)]);
+    }
+
+    for(let i=0;i<types.length;i++){
+      const type=types[i];
+      const text=await generateOnePost(cat,age,stage,h,type,bdayDays,photo);
+      if(text){
+        // stagger timestamps throughout the day
+        const baseHour=7+Math.floor(Math.random()*14);
+        const baseMin=Math.floor(Math.random()*60);
+        const ts=new Date();
+        ts.setHours(baseHour,baseMin,0,0);
+        allGenerated.push({cat_id:cat.id,cat_name:cat.name,cat_emoji:cat.emoji,text,type,created_at:ts.toISOString()});
+      }
+    }
+  }
+
+  // sort by timestamp
+  allGenerated.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  for(const p of allGenerated) await savePost(p);
+  return allGenerated.length>0;
+}
+
+async function generateOnePost(cat,age,stage,h,type,bdayDays,photoB64){
+  const apiKey=getApiKey();
+  let prompt='';
+  if(type==='bday_hint'){
+    prompt=`你是一隻名叫「${cat.name}」的貓咪${cat.breed?'（'+cat.breed+'）':''}，你的生日還有 ${bdayDays} 天。
+用第一人稱、幽默搞笑的語氣，寫一則 40-70 字的 SNS 發文，隱晦暗示主人不要忘記幫你慶生。
+台灣繁體中文，直接輸出內容，不要標題。`;
+  } else if(type==='bday_today'){
+    prompt=`你是一隻名叫「${cat.name}」的貓咪${cat.breed?'（'+cat.breed+'）':''}，今天是你的生日！你換算成人類是 ${h} 歲。
+寫一則 40-70 字的生日感言，幽默搞笑，可以要求禮物或抱怨主人慶生規格不夠。台灣繁體中文，直接輸出。`;
+  } else if(type==='mood'){
+    prompt=`你是一隻名叫「${cat.name}」的貓咪${cat.breed?'（'+cat.breed+'）':''}，人生階段：${stage.s}（${stage.title}）。
+寫一則 30-60 字的心情碎念，完全不合邏輯但很符合貓咪行為，幽默搞笑。台灣繁體中文，直接輸出。`;
+  } else if(type==='observation'){
+    prompt=`你是一隻名叫「${cat.name}」的貓咪${cat.breed?'（'+cat.breed+'）':''}，人生階段：${stage.s}。
+寫一則 40-70 字的生活觀察發文，觀察角度是貓咪視角（對人類行為的奇怪解讀），幽默搞笑。台灣繁體中文，直接輸出。`;
+  } else {
+    prompt=`你是一隻名叫「${cat.name}」的貓咪${cat.breed?'（'+cat.breed+'）':''}，年齡 ${ageStr(age)}，換算人類 ${h} 歲，人生階段：${stage.s}（${stage.title}）。
+寫一則 50-80 字的今日日記發文，第一人稱，幽默搞笑，融入貓咪日常行為，有延續感。台灣繁體中文，直接輸出。`;
+  }
+  if(photoB64) prompt+='\n\n（觀察這張照片的場景或表情，自然融入發文，不要直接說「照片」二字。）';
+
+  try{
+    let messages;
+    if(photoB64){
+      messages=[{role:'user',content:[
+        {type:'image',source:{type:'base64',media_type:'image/jpeg',data:photoB64.split(',')[1]}},
+        {type:'text',text:prompt}
+      ]}];
+    } else {
+      messages=[{role:'user',content:prompt}];
+    }
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:200,messages})
+    });
+    const data=await res.json();
+    if(data.error)throw new Error(data.error.message);
+    return data.content[0].text.trim();
+  }catch(e){console.error('AI error',e);return null;}
+}
+
+// ── FEED RENDERING ──
+let allPosts=[];
+let profileCatId=null;
+
+async function loadFeed(){
+  const container=document.getElementById('feed-container');
+  const{url,key}=getSupabase();
+  if(!url||!key){
+    container.innerHTML=`<div class="empty-feed">請先到「設定」填入 Supabase 和 AI 金鑰<br/>才能開始使用喵stagram 🐱<br/><br/><button class="btn btnp btns" onclick="goPage('settings')">前往設定 →</button></div>`;
+    return;
+  }
+
+  container.innerHTML='<div class="loading"><div class="spinner"></div>載入 posts 中...</div>';
+
+  // check if today's posts exist, generate if not
+  const exists=await todayPostsExist();
+  if(!exists&&cats.filter(c=>c.bday).length>0){
+    container.innerHTML='<div class="loading"><div class="spinner"></div>AI 正在寫今天的 posts...</div>';
+    await generatePosts();
+  }
+
+  allPosts=await loadPosts();
+  renderFeed(allPosts);
+}
+
+function renderFeed(posts){
+  const container=document.getElementById('feed-container');
+  if(!posts.length){
+    container.innerHTML='<div class="empty-feed">還沒有任何 posts<br/>確認設定正確後重新整理試試</div>';
+    return;
+  }
+  container.innerHTML=posts.map(p=>renderPost(p)).join('');
+}
+
+function renderPost(p){
+  const cat=cats.find(c=>c.id===p.cat_id)||{name:p.cat_name,emoji:p.cat_emoji||'🐱',id:p.cat_id};
+  const photo=getPhoto(cat.id);
+  const age=calcAge(cat.bday);
+  const h=toHuman(age);
+  const stage=h!==null?getStage(h):null;
+
+  const avatarHtml=photo
+    ?`<img src="${photo}" alt="${cat.name}"/>`
+    :`<span>${cat.emoji||'🐱'}</span>`;
+
+  const typeLabel={daily:'📝 日記',mood:'💭 心情',observation:'🔭 觀察',bday_hint:'🎂 生日預告',bday_today:'🎉 生日快樂'}[p.type]||'';
+
+  return `<div class="post" data-id="${p.id}" data-cat="${cat.id}" data-text="${encodeURIComponent(p.text)}">
+    <div class="post-header">
+      <div class="post-avatar" onclick="openProfile(${cat.id})">${avatarHtml}</div>
+      <div class="post-meta">
+        <div class="post-name" onclick="openProfile(${cat.id})">${cat.name}
+          ${stage?`<span class="post-stage" style="background:${stage.sc};color:${stage.st}">${stage.icon} ${stage.s}</span>`:''}
+        </div>
+        <div class="post-time">${typeLabel} · ${timeAgo(p.created_at)}</div>
+      </div>
+    </div>
+    <div class="post-body">${p.text}</div>
+    ${photo?`<img class="post-img" src="${photo}" alt="${cat.name}"/>`:''}
+  </div>`;
+}
+
+function filterFeed(){
+  const q=document.getElementById('search-input').value.trim().toLowerCase();
+  if(!q){renderFeed(allPosts);return;}
+  const filtered=allPosts.filter(p=>{
+    const cat=cats.find(c=>c.id===p.cat_id);
+    const name=(cat?.name||p.cat_name||'').toLowerCase();
+    return name.includes(q)||p.text.toLowerCase().includes(q);
+  });
+  renderFeed(filtered);
+}
+
+// ── PROFILE ──
+async function openProfile(catId){
+  profileCatId=catId;
+  const cat=cats.find(c=>c.id===catId);
+  if(!cat)return;
+  const photo=getPhoto(cat.id);
+  const age=calcAge(cat.bday);
+  const h=toHuman(age);
+  const stage=h!==null?getStage(h):null;
+  const nb=nextBday(cat.bday);
+  const posts=await loadPosts(catId);
+
+  const avatarHtml=photo?`<img src="${photo}" alt="${cat.name}"/>`:`<span>${cat.emoji}</span>`;
+
+  document.getElementById('profile-content').innerHTML=`
+    <div class="profile-header">
+      <div class="profile-top">
+        <div class="profile-avatar">${avatarHtml}</div>
+        <div>
+          <div class="profile-name">${cat.name}</div>
+          <div class="profile-breed">${cat.breed||'品種未設定'}</div>
+        </div>
+      </div>
+      <div class="profile-stats">
+        <div class="pstat"><div class="pstat-num">${posts.length}</div><div class="pstat-label">posts</div></div>
+        <div class="pstat"><div class="pstat-num">${ageStr(age)}</div><div class="pstat-label">貓咪年齡</div></div>
+        <div class="pstat"><div class="pstat-num">${h!==null?`約 ${h} 歲`:'—'}</div><div class="pstat-label">人類換算</div></div>
+      </div>
+      ${stage?`<div class="profile-stage-card">
+        <div class="psc-icon">${stage.icon}</div>
+        <div class="psc-text">
+          <div class="psc-title">${stage.s}・${stage.title}</div>
+          <div class="psc-sub">${stage.desc}${nb?` 距下次生日還有 ${nb.days===0?'今天！':nb.days+' 天'}`:''}</div>
+        </div>
+      </div>`:''}
+      <div class="profile-bio">${cat.breed||'神秘貓咪'}・${ageStr(age)}的日常紀錄</div>
+    </div>
+    <div id="profile-feed">${posts.length?posts.map(p=>renderPost(p)).join(''):'<div class="empty-feed">還沒有任何 posts</div>'}</div>`;
+
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  document.getElementById('page-profile').classList.add('on');
+}
+
+function goBack(){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  document.getElementById('page-feed').classList.add('on');
+  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));
+  document.getElementById('nav-feed').classList.add('on');
+}
+
+// ── PAGE NAV ──
+function goPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));
+  document.getElementById('page-'+p).classList.add('on');
+  document.getElementById('nav-'+p).classList.add('on');
+  if(p==='feed')loadFeed();
+  if(p==='cats')renderCatsList();
+  if(p==='settings')renderPhotoGrid();
+}
+
+// ── CATS LIST ──
+function renderCatsList(){
+  const el=document.getElementById('cats-list');
+  el.innerHTML=cats.map(c=>{
+    const age=calcAge(c.bday),h=toHuman(age),stage=h!==null?getStage(h):null;
+    const nb=nextBday(c.bday);
+    const photo=getPhoto(c.id);
+    const isToday=nb&&nb.days===0,isSoon=nb&&nb.days>0&&nb.days<=14;
+    return `<div class="cat-row" onclick="openProfile(${c.id})">
+      <div class="cat-row-avatar">${photo?`<img src="${photo}" alt="${c.name}"/>`:`<span>${c.emoji}</span>`}</div>
+      <div class="cat-row-info">
+        <div class="cat-row-name">${c.name} ${isToday?'<span class="bday-badge">🎂今天生日</span>':isSoon?`<span class="bday-badge">生日倒數${nb.days}天</span>`:''}</div>
+        <div class="cat-row-sub">${c.breed||'品種未設定'}・${ageStr(age)}${h!==null?`・人類約${h}歲`:''}</div>
+        ${stage?`<div style="margin-top:4px"><span class="cat-row-stage" style="background:${stage.sc};color:${stage.st}">${stage.icon} ${stage.s}</span></div>`:''}
+      </div>
+      <button class="cat-edit-btn" onclick="event.stopPropagation();openEdit(${c.id})">編輯</button>
+    </div>`;
+  }).join('')+'<button onclick="openAdd()" style="width:100%;padding:12px;border-radius:12px;border:1.5px dashed var(--sep);background:transparent;color:var(--mu);font-size:14px;cursor:pointer;margin-top:4px">＋ 新增貓咪</button>';
+}
+
+// ── PHOTO ──
+let photoTargetId=null;
+function triggerPhotoUpload(id){photoTargetId=id;document.getElementById('photo-input').click();}
+function handlePhoto(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas');
+      const MAX=800;let w=img.width,h=img.height;
+      if(w>h){if(w>MAX){h=h*MAX/w;w=MAX;}}else{if(h>MAX){w=w*MAX/h;h=MAX;}}
+      c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+      setPhoto(photoTargetId,c.toDataURL('image/jpeg',.75));
+      renderPhotoGrid();renderCatsList();
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value='';
+}
+function renderPhotoGrid(){
+  document.getElementById('photo-grid').innerHTML=cats.map(c=>{
+    const p=getPhoto(c.id);
+    return `<div class="photo-slot" onclick="triggerPhotoUpload(${c.id})">
+      ${p?`<img src="${p}" alt="${c.name}"/>`:''}
+      <div class="photo-slot-emoji">${p?'':c.emoji}</div>
+      <div class="photo-slot-label">${p?c.name:`${c.name}・點此上傳`}</div>
+      <div class="photo-slot-overlay"><span>${p?'更換照片':'上傳照片'}</span></div>
+    </div>`;
+  }).join('');
+}
+
+// ── SETTINGS SAVE ──
+function saveApiKey(){
+  const k=document.getElementById('api-key-input').value.trim();
+  if(!k)return;
+  localStorage.setItem('api-key',k);
+  document.getElementById('api-status').className='sstatus ok';
+  document.getElementById('api-status').textContent='✅ 已儲存！';
+}
+function saveSupabase(){
+  const url=document.getElementById('supa-url').value.trim();
+  const key=document.getElementById('supa-key').value.trim();
+  if(!url||!key){document.getElementById('supa-status').textContent='請填入 URL 和 Key';return;}
+  localStorage.setItem('supa-url',url);
+  localStorage.setItem('supa-key',key);
+  document.getElementById('supa-status').className='sstatus ok';
+  document.getElementById('supa-status').textContent='✅ 已儲存！返回首頁重新整理。';
+}
+async function enableNotif(){
+  const st=document.getElementById('notif-status');
+  if(!('Notification' in window)){st.textContent='⚠️ 請先把網頁加到主畫面。';return;}
+  const perm=await Notification.requestPermission();
+  const hr=parseInt(document.getElementById('notif-time').value);
+  if(perm==='granted'){
+    localStorage.setItem('notif-hour',hr);
+    scheduleNotif(hr);
+    st.className='sstatus ok';
+    st.textContent=`✅ 已開啟！每天 ${hr}:00 推送並生成今日 posts。`;
+  } else {
+    st.textContent='❌ 被拒絕。請到 iPhone 設定 → 通知 → 允許。';
+  }
+}
+function scheduleNotif(hr){
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.ready.then(sw=>{
+      sw.active&&sw.active.postMessage({type:'SCHEDULE',hour:hr,cats});
+    });
+  }
+}
+
+// ── MODAL ──
+let editingId=null,selEmoji='🐱';
+function openAdd(){editingId=null;selEmoji='🐱';document.getElementById('modal-title').textContent='新增貓咪';document.getElementById('inp-name').value='';document.getElementById('inp-bday').value='';document.getElementById('inp-breed').value='';document.getElementById('del-row').style.display='none';renderEpick();document.getElementById('modal').classList.add('open');}
+function openEdit(id){const c=cats.find(x=>x.id===id);if(!c)return;editingId=id;selEmoji=c.emoji;document.getElementById('modal-title').textContent=`編輯 ${c.name}`;document.getElementById('inp-name').value=c.name;document.getElementById('inp-bday').value=c.bday;document.getElementById('inp-breed').value=c.breed;document.getElementById('del-row').style.display='flex';renderEpick();document.getElementById('modal').classList.add('open');}
+function renderEpick(){document.getElementById('epick').innerHTML=EMOJIS.map(e=>`<div class="ep${e===selEmoji?' on':''}" onclick="pickEmoji('${e}')">${e}</div>`).join('');}
+function pickEmoji(e){selEmoji=e;renderEpick();}
+function closeModal(e){if(!e||e.target===document.getElementById('modal'))document.getElementById('modal').classList.remove('open');}
+function saveModal(){
+  const name=document.getElementById('inp-name').value.trim()||'未命名';
+  const bday=document.getElementById('inp-bday').value;
+  const breed=document.getElementById('inp-breed').value.trim();
+  if(editingId){const c=cats.find(x=>x.id===editingId);if(c){c.name=name;c.bday=bday;c.breed=breed;c.emoji=selEmoji;}}
+  else cats.push({id:Date.now(),name,bday,breed,emoji:selEmoji});
+  saveCats(cats);
+  document.getElementById('modal').classList.remove('open');
+  renderCatsList();
+}
+function deleteCat(){
+  if(!confirm('確定要刪除這隻貓咪嗎？'))return;
+  localStorage.removeItem(`photo_${editingId}`);
+  cats=cats.filter(x=>x.id!==editingId);
+  saveCats(cats);
+  document.getElementById('modal').classList.remove('open');
+  renderCatsList();
+}
+
+// install banner
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone=window.matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+if(isIOS&&!isStandalone)document.getElementById('install-box').classList.add('show');
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(()=>{
+    const h=localStorage.getItem('notif-hour');
+    if(h&&Notification.permission==='granted')scheduleNotif(parseInt(h));
+  });
+}
+
+loadFeed();
+</script>
+</body>
+</html>
