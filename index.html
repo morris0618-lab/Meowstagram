@@ -260,6 +260,11 @@ body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--tx);m
     <div class="field"><label>名字</label><input type="text" id="inp-name" placeholder="貓咪叫什麼名字？"/></div>
     <div class="field"><label>生日</label><input type="date" id="inp-bday"/></div>
     <div class="field"><label>品種（選填）</label><input type="text" id="inp-breed" placeholder="橘貓、三花..."/></div>
+    <div class="field"><label>性別</label><div style="display:flex;gap:8px;margin-top:2px">
+      <div class="ep" id="g-m" onclick="pickGender('m')" style="width:auto;padding:0 14px;font-size:14px;font-weight:600">♂ 男生</div>
+      <div class="ep" id="g-f" onclick="pickGender('f')" style="width:auto;padding:0 14px;font-size:14px;font-weight:600">♀ 女生</div>
+      <div class="ep on" id="g-u" onclick="pickGender('u')" style="width:auto;padding:0 14px;font-size:14px;font-weight:600">？ 不確定</div>
+    </div></div>
     <div class="field"><label>選個表情</label><div class="epick" id="epick"></div></div>
     <div class="mbtns">
       <button class="btn btnp" onclick="saveModal()">儲存</button>
@@ -295,6 +300,8 @@ const STAGES=[
 const POST_TYPES=['daily','mood','observation','bday_hint'];
 
 function getStage(h){return STAGES.find(s=>h<=s.max)||STAGES[STAGES.length-1];}
+function genderLabel(g){return g==='m'?'♂ 男生':g==='f'?'♀ 女生':'性別不詳';}
+function genderPronoun(g){return g==='m'?'他':g==='f'?'她':'牠';}
 function pad(n){return String(n).padStart(2,'0');}
 function todayKey(){const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;}
 function timeAgo(iso){
@@ -446,23 +453,25 @@ async function generatePosts(){
 
 async function generateOnePost(cat,age,stage,h,type,bdayDays,photoB64){
   const apiKey=getApiKey();
+  const genderDesc=cat.gender==='m'?'公貓':cat.gender==='f'?'母貓':'貓咪';
+  const pronoun=genderPronoun(cat.gender);
   let prompt='';
   if(type==='bday_hint'){
-    prompt=`你是一隻名叫「${cat.name}」的貓咪${cat.breed?'（'+cat.breed+'）':''}，你的生日還有 ${bdayDays} 天。
+    prompt=`你是一隻名叫「${cat.name}」的${genderDesc}${cat.breed?'（'+cat.breed+'）':''}，你的生日還有 ${bdayDays} 天。
 用第一人稱、幽默搞笑的語氣，寫一則 40-70 字的 SNS 發文，隱晦暗示主人不要忘記幫你慶生。
 台灣繁體中文，直接輸出內容，不要標題。`;
   } else if(type==='bday_today'){
-    prompt=`你是一隻名叫「${cat.name}」的貓咪${cat.breed?'（'+cat.breed+'）':''}，今天是你的生日！你換算成人類是 ${h} 歲。
+    prompt=`你是一隻名叫「${cat.name}」的${genderDesc}${cat.breed?'（'+cat.breed+'）':''}，今天是你的生日！你換算成人類是 ${h} 歲。
 寫一則 40-70 字的生日感言，幽默搞笑，可以要求禮物或抱怨主人慶生規格不夠。台灣繁體中文，直接輸出。`;
   } else if(type==='mood'){
-    prompt=`你是一隻名叫「${cat.name}」的貓咪${cat.breed?'（'+cat.breed+'）':''}，人生階段：${stage.s}（${stage.title}）。
+    prompt=`你是一隻名叫「${cat.name}」的${genderDesc}${cat.breed?'（'+cat.breed+'）':''}，人生階段：${stage.s}（${stage.title}）。
 寫一則 30-60 字的心情碎念，完全不合邏輯但很符合貓咪行為，幽默搞笑。台灣繁體中文，直接輸出。`;
   } else if(type==='observation'){
-    prompt=`你是一隻名叫「${cat.name}」的貓咪${cat.breed?'（'+cat.breed+'）':''}，人生階段：${stage.s}。
+    prompt=`你是一隻名叫「${cat.name}」的${genderDesc}${cat.breed?'（'+cat.breed+'）':''}，人生階段：${stage.s}。
 寫一則 40-70 字的生活觀察發文，觀察角度是貓咪視角（對人類行為的奇怪解讀），幽默搞笑。台灣繁體中文，直接輸出。`;
   } else {
-    prompt=`你是一隻名叫「${cat.name}」的貓咪${cat.breed?'（'+cat.breed+'）':''}，年齡 ${ageStr(age)}，換算人類 ${h} 歲，人生階段：${stage.s}（${stage.title}）。
-寫一則 50-80 字的今日日記發文，第一人稱，幽默搞笑，融入貓咪日常行為，有延續感。台灣繁體中文，直接輸出。`;
+    prompt=`你是一隻名叫「${cat.name}」的${genderDesc}${cat.breed?'（'+cat.breed+'）':''}，年齡 ${ageStr(age)}，換算人類 ${h} 歲，人生階段：${stage.s}（${stage.title}）。
+寫一則 50-80 字的今日日記發文，第一人稱（用「${pronoun}」稱呼自己），幽默搞笑，融入貓咪日常行為，有延續感。台灣繁體中文，直接輸出。`;
   }
   if(photoB64) prompt+='\n\n（觀察這張照片的場景或表情，自然融入發文，不要直接說「照片」二字。）';
 
@@ -595,7 +604,7 @@ async function openProfile(catId){
           <div class="psc-sub">${stage.desc}${nb?` 距下次生日還有 ${nb.days===0?'今天！':nb.days+' 天'}`:''}</div>
         </div>
       </div>`:''}
-      <div class="profile-bio">${cat.breed||'神秘貓咪'}・${ageStr(age)}的日常紀錄</div>
+      <div class="profile-bio">${cat.breed||'神秘貓咪'}・${genderLabel(cat.gender)}・${ageStr(age)}的日常紀錄</div>
     </div>
     <div id="profile-feed">${posts.length?posts.map(p=>renderPost(p)).join(''):'<div class="empty-feed">還沒有任何 posts</div>'}</div>`;
 
@@ -633,7 +642,7 @@ function renderCatsList(){
       <div class="cat-row-avatar">${photo?`<img src="${photo}" alt="${c.name}"/>`:`<span>${c.emoji}</span>`}</div>
       <div class="cat-row-info">
         <div class="cat-row-name">${c.name} ${isToday?'<span class="bday-badge">🎂今天生日</span>':isSoon?`<span class="bday-badge">生日倒數${nb.days}天</span>`:''}</div>
-        <div class="cat-row-sub">${c.breed||'品種未設定'}・${ageStr(age)}${h!==null?`・人類約${h}歲`:''}</div>
+        <div class="cat-row-sub">${c.breed||'品種未設定'}・${genderLabel(c.gender)}・${ageStr(age)}${h!==null?`・人類約${h}歲`:''}</div>
         ${stage?`<div style="margin-top:4px"><span class="cat-row-stage" style="background:${stage.sc};color:${stage.st}">${stage.icon} ${stage.s}</span></div>`:''}
       </div>
       <button class="cat-edit-btn" onclick="event.stopPropagation();openEdit(${c.id})">編輯</button>
@@ -714,9 +723,10 @@ function scheduleNotif(hr){
 }
 
 // ── MODAL ──
-let editingId=null,selEmoji='🐱';
-function openAdd(){editingId=null;selEmoji='🐱';document.getElementById('modal-title').textContent='新增貓咪';document.getElementById('inp-name').value='';document.getElementById('inp-bday').value='';document.getElementById('inp-breed').value='';document.getElementById('del-row').style.display='none';renderEpick();document.getElementById('modal').classList.add('open');}
-function openEdit(id){const c=cats.find(x=>x.id===id);if(!c)return;editingId=id;selEmoji=c.emoji;document.getElementById('modal-title').textContent=`編輯 ${c.name}`;document.getElementById('inp-name').value=c.name;document.getElementById('inp-bday').value=c.bday;document.getElementById('inp-breed').value=c.breed;document.getElementById('del-row').style.display='flex';renderEpick();document.getElementById('modal').classList.add('open');}
+let editingId=null,selEmoji='🐱',selGender='u';
+function pickGender(g){selGender=g;['m','f','u'].forEach(x=>document.getElementById('g-'+x).classList.toggle('on',x===g));}
+function openAdd(){editingId=null;selEmoji='🐱';selGender='u';document.getElementById('modal-title').textContent='新增貓咪';document.getElementById('inp-name').value='';document.getElementById('inp-bday').value='';document.getElementById('inp-breed').value='';document.getElementById('del-row').style.display='none';pickGender('u');renderEpick();document.getElementById('modal').classList.add('open');}
+function openEdit(id){const c=cats.find(x=>x.id===id);if(!c)return;editingId=id;selEmoji=c.emoji;selGender=c.gender||'u';document.getElementById('modal-title').textContent=`編輯 ${c.name}`;document.getElementById('inp-name').value=c.name;document.getElementById('inp-bday').value=c.bday;document.getElementById('inp-breed').value=c.breed;document.getElementById('del-row').style.display='flex';pickGender(selGender);renderEpick();document.getElementById('modal').classList.add('open');}
 function renderEpick(){document.getElementById('epick').innerHTML=EMOJIS.map(e=>`<div class="ep${e===selEmoji?' on':''}" onclick="pickEmoji('${e}')">${e}</div>`).join('');}
 function pickEmoji(e){selEmoji=e;renderEpick();}
 function closeModal(e){if(!e||e.target===document.getElementById('modal'))document.getElementById('modal').classList.remove('open');}
@@ -724,8 +734,8 @@ function saveModal(){
   const name=document.getElementById('inp-name').value.trim()||'未命名';
   const bday=document.getElementById('inp-bday').value;
   const breed=document.getElementById('inp-breed').value.trim();
-  if(editingId){const c=cats.find(x=>x.id===editingId);if(c){c.name=name;c.bday=bday;c.breed=breed;c.emoji=selEmoji;}}
-  else cats.push({id:Date.now(),name,bday,breed,emoji:selEmoji});
+  if(editingId){const c=cats.find(x=>x.id===editingId);if(c){c.name=name;c.bday=bday;c.breed=breed;c.emoji=selEmoji;c.gender=selGender;}}
+  else cats.push({id:Date.now(),name,bday,breed,emoji:selEmoji,gender:selGender});
   saveCats(cats);
   document.getElementById('modal').classList.remove('open');
   renderCatsList();
